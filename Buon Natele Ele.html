@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Un Regalo di Natale per Te!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes, Playfair Display, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Font personalizzati */
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+        .font-serif-classic {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-sans-clean {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Sfondo natalizio elegante rosso bordeaux / pino profondo con sfumatura calda */
+        body {
+            background: radial-gradient(circle at top center, #4e1118 0%, #2b070c 45%, #160306 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fdf6e7;
+        }
+
+        /* Animazione delicata dei fiocchi di neve in background */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 240, 200, 0.45);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(110vh) translateX(25px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Stile del biglietto classico color crema con effetto carta pergamena */
+        .vintage-card {
+            background: radial-gradient(circle at center, #fffdf8 0%, #f6eedc 100%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(180, 140, 70, 0.15);
+            border: 2px solid #c5a059;
+        }
+
+        .inner-gold-border {
+            border: 1px solid rgba(197, 160, 89, 0.7);
+        }
+
+        /* Canvas Gratta e Vinci: disabilita selezione e scroll durante il tocco */
+        #scratchCanvas {
+            touch-action: none;
+            cursor: crosshair;
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Canvas Coriandoli in primo piano ma non bloccante per i click */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Effetto scintillio dorato sul bottone */
+        .gold-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #f3e5ab 50%, #aa7c11 100%);
+            color: #2b070c;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+        }
+        .gold-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Animazione morbida di comparsa del testo dopo la scoperta */
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
+            50% { text-shadow: 0 0 24px rgba(212, 175, 55, 0.8); }
+        }
+        .glow-text {
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans-clean flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Contenitore per fiocchi di neve generati via JS -->
+    <div id="snowContainer" aria-hidden="true"></div>
+
+    <!-- Canvas per i coriandoli festosi -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Contenuto principale -->
+    <main class="relative z-10 w-full max-w-lg flex flex-col items-center text-center my-auto py-4">
+        
+        <!-- Intestazione -->
+        <header class="mb-5 sm:mb-6">
+            <div class="inline-flex items-center gap-2 text-[#e5c158] text-xs uppercase tracking-[0.2em] font-medium mb-2">
+                <span>✦</span>
+                <span>Sorpresa di Natale</span>
+                <span>✦</span>
+            </div>
+            <h1 class="font-serif-classic text-2xl sm:text-4xl font-semibold text-[#fdf6e7] drop-shadow-md leading-tight">
+                Hai ricevuto un regalo di Natale!
+            </h1>
+            <p id="subtitleText" class="text-sm sm:text-base text-[#e6d5b8] mt-2 max-w-md mx-auto leading-relaxed">
+                Gratta la carta dorata con il dito (o col mouse) per scoprire la sorpresa
+            </p>
+        </header>
+
+        <!-- Cornice del Biglietto + Canvas Gratta e Vinci -->
+        <div class="relative w-full rounded-2xl p-2 sm:p-3 bg-gradient-to-br from-[#d4af37] via-[#f3e5ab] to-[#996515] shadow-2xl">
+            <div id="cardContainer" class="relative w-full rounded-xl overflow-hidden vintage-card select-none">
+                
+                <!-- DECORAZIONI AGRIFOGLIO AGLI ANGOLI (SVG inline) -->
+                <svg class="absolute top-1.5 left-1.5 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none opacity-90" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 12 C22 8, 30 16, 26 26 C18 24, 10 20, 12 12 Z" fill="#2f5d3a"/>
+                    <path d="M12 12 C8 22, 16 30, 26 26 C24 18, 20 10, 12 12 Z" fill="#3e7a4d"/>
+                    <path d="M26 26 C34 22, 42 26, 46 32 C38 34, 30 32, 26 26 Z" fill="#2f5d3a"/>
+                    <circle cx="24" cy="24" r="3.5" fill="#b91c1c"/>
+                    <circle cx="29" cy="21" r="3" fill="#dc2626"/>
+                    <circle cx="22" cy="29" r="3" fill="#991b1b"/>
+                </svg>
+
+                <svg class="absolute top-1.5 right-1.5 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none opacity-90 -scale-x-100" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 12 C22 8, 30 16, 26 26 C18 24, 10 20, 12 12 Z" fill="#2f5d3a"/>
+                    <path d="M12 12 C8 22, 16 30, 26 26 C24 18, 20 10, 12 12 Z" fill="#3e7a4d"/>
+                    <path d="M26 26 C34 22, 42 26, 46 32 C38 34, 30 32, 26 26 Z" fill="#2f5d3a"/>
+                    <circle cx="24" cy="24" r="3.5" fill="#b91c1c"/>
+                    <circle cx="29" cy="21" r="3" fill="#dc2626"/>
+                    <circle cx="22" cy="29" r="3" fill="#991b1b"/>
+                </svg>
+
+                <svg class="absolute bottom-1.5 left-1.5 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none opacity-90 -scale-y-100" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 12 C22 8, 30 16, 26 26 C18 24, 10 20, 12 12 Z" fill="#2f5d3a"/>
+                    <path d="M12 12 C8 22, 16 30, 26 26 C24 18, 20 10, 12 12 Z" fill="#3e7a4d"/>
+                    <path d="M26 26 C34 22, 42 26, 46 32 C38 34, 30 32, 26 26 Z" fill="#2f5d3a"/>
+                    <circle cx="24" cy="24" r="3.5" fill="#b91c1c"/>
+                    <circle cx="29" cy="21" r="3" fill="#dc2626"/>
+                    <circle cx="22" cy="29" r="3" fill="#991b1b"/>
+                </svg>
+
+                <svg class="absolute bottom-1.5 right-1.5 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none opacity-90 scale-x-[-1] scale-y-[-1]" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 12 C22 8, 30 16, 26 26 C18 24, 10 20, 12 12 Z" fill="#2f5d3a"/>
+                    <path d="M12 12 C8 22, 16 30, 26 26 C24 18, 20 10, 12 12 Z" fill="#3e7a4d"/>
+                    <path d="M26 26 C34 22, 42 26, 46 32 C38 34, 30 32, 26 26 Z" fill="#2f5d3a"/>
+                    <circle cx="24" cy="24" r="3.5" fill="#b91c1c"/>
+                    <circle cx="29" cy="21" r="3" fill="#dc2626"/>
+                    <circle cx="22" cy="29" r="3" fill="#991b1b"/>
+                </svg>
+
+                <!-- Contenuto reale del biglietto regalo -->
+                <div class="m-3 sm:m-4 p-5 sm:p-7 rounded-lg inner-gold-border flex flex-col items-center text-center text-[#3d2b1f]">
+                    <h2 class="font-script text-5xl sm:text-6xl text-[#9a7228] leading-none mt-1 mb-1">
+                        Buon Natale!
+                    </h2>
+                    
+                    <div class="flex items-center justify-center w-36 my-2 text-[#c5a059]">
+                        <div class="h-px bg-[#c5a059]/60 flex-1"></div>
+                        <span class="px-2 text-xs">✦</span>
+                        <div class="h-px bg-[#c5a059]/60 flex-1"></div>
+                    </div>
+
+                    <h3 class="font-serif-classic text-xl sm:text-2xl font-bold text-[#4a3219] tracking-tight">
+                        Bio Agriturismo Aia del Tufo
+                    </h3>
+                    <p class="font-serif-classic text-xs sm:text-sm uppercase tracking-[0.18em] text-[#7a5c3a] font-medium mt-1">
+                        Sorano • Maremma Toscana
+                    </p>
+
+                    <div class="w-full my-4 py-3 px-3 sm:px-4 rounded-lg bg-[#efe5ce]/70 border border-[#c5a059]/40">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.12em] text-[#7b1e24] mb-2.5">
+                            Soggiorno regalo per 2 adulti
+                        </p>
+                        
+                        <div class="space-y-1.5 text-xs sm:text-sm text-[#3d2b1f]">
+                            <p>
+                                <span class="font-semibold text-[#5c3d1e]">Arrivo:</span> 
+                                Sabato 16 Gennaio 2027 <span class="text-[#6e5a44]">(14:00 - 17:00)</span>
+                            </p>
+                            <p>
+                                <span class="font-semibold text-[#5c3d1e]">Partenza:</span> 
+                                Domenica 17 Gennaio 2027 <span class="text-[#6e5a44]">(fino alle 11:30)</span>
+                            </p>
+                            <p class="pt-1 font-medium text-[#4a3219]">
+                                1 Notte in Camera Matrimoniale/Doppia con Letti Singoli
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="font-serif-classic italic text-xs sm:text-sm text-[#6b5239] max-w-xs leading-relaxed mb-1">
+                        “Un’esperienza tra natura, relax e sapori genuini della Maremma”
+                    </p>
+                </div>
+
+                <!-- CANVAS GRATTA E VINCI (sovrapposto esattamente al biglietto) -->
+                <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full z-20"></canvas>
+            </div>
+        </div>
+
+        <!-- Azioni e nota finale sotto al biglietto -->
+        <footer class="mt-6 flex flex-col items-center gap-3 w-full">
+            <p id="loveNote" class="font-script text-3xl text-[#f3e5ab] transition-opacity duration-700 opacity-0 h-8">
+                Buon Natale amore!
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                <a href="https://www.aiadeltufo.com/" target="_blank" rel="noopener noreferrer" 
+                   class="gold-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide inline-flex items-center gap-2 shadow-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                    </svg>
+                    Scopri Aia del Tufo
+                </a>
+
+                <button id="resetBtn" type="button"
+                        class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-[#e6d5b8] border border-[#c5a059]/50 hover:bg-[#c5a059]/15 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    Ricomincia
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        /* ==========================================
+           1. EFFETTO FIOCCHI DI NEVE IN BACKGROUND
+           ========================================== */
+        function createSnowflakes() {
+            const container = document.getElementById('snowContainer');
+            const symbols = ['❄', '❅', '•', '✧'];
+            const count = window.innerWidth < 640 ? 22 : 38;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const size = Math.random() * 14 + 8;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * 12;
+
+                flake.style.fontSize = `${size}px`;
+                flake.style.left = `${left}vw`;
+                flake.style.animationDuration = `${duration}s`;
+                flake.style.animationDelay = `-${delay}s`;
+
+                container.appendChild(flake);
+            }
+        }
+
+        /* ==========================================
+           2. LOGICA GRATTA E VINCI (CANVAS)
+           ========================================== */
+        const cardContainer = document.getElementById('cardContainer');
+        const scratchCanvas = document.getElementById('scratchCanvas');
+        const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+        const resetBtn = document.getElementById('resetBtn');
+        const loveNote = document.getElementById('loveNote');
+        const subtitleText = document.getElementById('subtitleText');
+
+        let isDrawing = false;
+        let isRevealed = false;
+        let lastPoint = null;
+        let scratchCheckCounter = 0;
+
+        // Disegna la patina metallizzata dorata e rossa natalizia
+        function drawScratchOverlay() {
+            const rect = cardContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            scratchCanvas.width = rect.width * dpr;
+            scratchCanvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            // Ripristina visibilità e modalità disegno normale
+            ctx.globalCompositeOperation = 'source-over';
+            scratchCanvas.style.opacity = '1';
+            scratchCanvas.style.pointerEvents = 'auto';
+
+            // Gradiente base metallizzato oro-bronzo caldo
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#c89b3c');
+            grad.addColorStop(0.22, '#f5e1a4');
+            grad.addColorStop(0.45, '#b8860b');
+            grad.addColorStop(0.7, '#eed58d');
+            grad.addColorStop(1, '#9b6c1b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Trama diagonale leggera rossa natalizia per un effetto carta regalo
+            ctx.save();
+            ctx.strokeStyle = 'rgba(139, 20, 28, 0.14)';
+            ctx.lineWidth = 14;
+            for (let i = -h; i < w + h; i += 44) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i - h, h);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Puntini/brillantini metallici sottili
+            for (let i = 0; i < 180; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.38)' : 'rgba(120,75,10,0.22)';
+                const rx = Math.random() * w;
+                const ry = Math.random() * h;
+                const r = Math.random() * 1.8 + 0.5;
+                ctx.beginPath();
+                ctx.arc(rx, ry, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Cornice interna sottile sul livello da grattare
+            ctx.strokeStyle = 'rgba(120, 20, 28, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(14, 14, w - 28, h - 28);
+
+            // Badge centrale elegante con icona pacchetto regalo + "GRATTA QUI"
+            ctx.save();
+            const cx = w / 2;
+            const cy = h / 2;
+
+            // Cerchio morbido bordeaux dietro la scritta
+            ctx.fillStyle = 'rgba(105, 16, 24, 0.88)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#f3e5ab';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Icona pacchetto regalo stilizzata sopra la scritta
+            ctx.fillStyle = '#f3e5ab';
+            ctx.font = `${Math.max(26, Math.min(38, w * 0.08))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🎁', cx, cy - 22);
+
+            // Testo "GRATTA QUI"
+            ctx.fillStyle = '#fdf6e7';
+            ctx.font = `700 ${Math.max(15, Math.min(20, w * 0.045))}px "Playfair Display", serif`;
+            ctx.fillText('GRATTA QUI', cx, cy + 16);
+
+            ctx.fillStyle = 'rgba(243, 229, 171, 0.9)';
+            ctx.font = `500 ${Math.max(10, Math.min(12, w * 0.028))}px "Inter", sans-serif`;
+            ctx.fillText('SCOPRI IL TUO REGALO', cx, cy + 36);
+            ctx.restore();
+
+            isRevealed = false;
+            loveNote.classList.remove('opacity-100', 'glow-text');
+            loveNote.classList.add('opacity-0');
+            subtitleText.textContent = 'Gratta la carta dorata con il dito (o col mouse) per scoprire la sorpresa';
+        }
+
+        // Ottiene coordinate accurate rispetto al canvas
+        function getPointerPos(e) {
+            const rect = scratchCanvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        // Effetto gomma morbida per grattare via la patina
+        function scratchLine(from, to) {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = Math.max(40, cardContainer.clientWidth * 0.11);
+
+            ctx.beginPath();
+            ctx.moveTo(from.x, from.y);
+            ctx.lineTo(to.x, to.y);
+            ctx.stroke();
+
+            // Controlla periodicamente la percentuale grattata (ogni 8 tratti per alte prestazioni)
+            scratchCheckCounter++;
+            if (scratchCheckCounter % 8 === 0) {
+                checkScratchPercentage();
+            }
+        }
+
+        // Calcola la percentuale di pixel trasparenti
+        function checkScratchPercentage() {
+            if (isRevealed) return;
+            const width = scratchCanvas.width;
+            const height = scratchCanvas.height;
+            if (width === 0 || height === 0) return;
+
+            const imageData = ctx.getImageData(0, 0, width, height).data;
+            let transparentPixels = 0;
+            const step = 32; // Campionamento veloce per mantenere 60fps anche su smartphone
+            let totalSampled = 0;
+
+            for (let i = 3; i < imageData.length; i += 4 * step) {
+                totalSampled++;
+                if (imageData[i] < 128) {
+                    transparentPixels++;
+                }
+            }
+
+            const percentage = (transparentPixels / totalSampled) * 100;
+            if (percentage >= 50) {
+                revealCard();
+            }
+        }
+
+        // Svela l'intero biglietto e lancia i coriandoli
+        function revealCard() {
+            isRevealed = true;
+            scratchCanvas.style.opacity = '0';
+            scratchCanvas.style.pointerEvents = 'none';
+            
+            subtitleText.textContent = 'Che bello! Preparati a partire per la Maremma ✨';
+            loveNote.classList.remove('opacity-0');
+            loveNote.classList.add('opacity-100', 'glow-text');
+
+            launchConfetti();
+        }
+
+        // Eventi Mouse
+        scratchCanvas.addEventListener('mousedown', (e) => {
+            if (isRevealed) return;
+            isDrawing = true;
+            lastPoint = getPointerPos(e);
+            scratchLine(lastPoint, lastPoint);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDrawing || isRevealed) return;
+            const currentPoint = getPointerPos(e);
+            scratchLine(lastPoint, currentPoint);
+            lastPoint = currentPoint;
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDrawing = false;
+            lastPoint = null;
+        });
+
+        // Eventi Touch (con preventDefault per bloccare lo scroll della pagina mentre si gratta)
+        scratchCanvas.addEventListener('touchstart', (e) => {
+            if (isRevealed) return;
+            e.preventDefault();
+            isDrawing = true;
+            lastPoint = getPointerPos(e);
+            scratchLine(lastPoint, lastPoint);
+        }, { passive: false });
+
+        scratchCanvas.addEventListener('touchmove', (e) => {
+            if (!isDrawing || isRevealed) return;
+            e.preventDefault();
+            const currentPoint = getPointerPos(e);
+            scratchLine(lastPoint, currentPoint);
+            lastPoint = currentPoint;
+        }, { passive: false });
+
+        scratchCanvas.addEventListener('touchend', () => {
+            isDrawing = false;
+            lastPoint = null;
+        });
+
+        // Pulsante Ricomincia
+        resetBtn.addEventListener('click', () => {
+            drawScratchOverlay();
+        });
+
+        /* ==========================================
+           3. ANIMAZIONE CORIANDOLI DORATI E ROSSI
+           ========================================== */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function launchConfetti() {
+            resizeConfettiCanvas();
+            confettiPieces = [];
+            const colors = ['#d4af37', '#f3e5ab', '#b91c1c', '#dc2626', '#fff8e1', '#9a7228'];
+            const pieceCount = 130;
+
+            for (let i = 0; i < pieceCount; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -Math.random() * confettiCanvas.height * 0.4 - 20,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2.5,
+                    speedX: (Math.random() - 0.5) * 3,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 10,
+                    opacity: 1
+                });
+            }
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let activeCount = 0;
+
+            for (const p of confettiPieces) {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.y * 0.02) * 0.6;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y > confettiCanvas.height * 0.78) {
+                    p.opacity -= 0.018;
+                }
+
+                if (p.opacity > 0 && p.y < confettiCanvas.height + 30) {
+                    activeCount++;
+                    cCtx.save();
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate((p.rotation * Math.PI) / 180);
+                    cCtx.globalAlpha = Math.max(0, p.opacity);
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    cCtx.restore();
+                }
+            }
+
+            if (activeCount > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // Inizializzazione sicura al caricamento e gestione resize
+        window.addEventListener('resize', () => {
+            resizeConfettiCanvas();
+            if (!isRevealed) {
+                drawScratchOverlay();
+            }
+        });
+
+        window.addEventListener('load', () => {
+            createSnowflakes();
+            resizeConfettiCanvas();
+            // Attende un frame per calcolare correttamente le dimensioni del biglietto
+            requestAnimationFrame(() => {
+                drawScratchOverlay();
+            });
+        });
+    </script>
+</body>
+</html>
